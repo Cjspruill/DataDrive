@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [DefaultExecutionOrder(-100)]
@@ -6,12 +5,15 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerMovement))]
 [RequireComponent(typeof(PlayerCamera))]
 [RequireComponent(typeof(PlayerAnimation))]
+[RequireComponent(typeof(CombatController))]
 public class PlayerController : MonoBehaviour
 {
     public PlayerInputHandler InputHandler { get; private set; }
     public PlayerMovement Movement { get; private set; }
     public PlayerCamera Camera { get; private set; }
     public PlayerAnimation Animation { get; private set; }
+
+    private CombatController combatController;
 
     public bool CanMove { get; private set; } = true;
     public bool CanLook { get; private set; } = true;
@@ -22,8 +24,14 @@ public class PlayerController : MonoBehaviour
         Movement = GetComponent<PlayerMovement>();
         Camera = GetComponent<PlayerCamera>();
         Animation = GetComponent<PlayerAnimation>();
+        combatController = GetComponent<CombatController>();
     }
 
+    private void OnEnable()
+    {
+        InputHandler.OnLightAttack += HandleLightAttack;
+        InputHandler.OnHeavyAttack += HandleHeavyAttack;
+    }
 
     private void Update()
     {
@@ -40,10 +48,25 @@ public class PlayerController : MonoBehaviour
         Animation.TickAnimation(deltaTime);
     }
 
-
     private void LateUpdate()
     {
         Camera.SyncTarget();
+    }
+
+    private void OnDisable()
+    {
+        InputHandler.OnLightAttack -= HandleLightAttack;
+        InputHandler.OnHeavyAttack -= HandleHeavyAttack;
+    }
+
+    private void HandleLightAttack()
+    {
+        combatController.TryLightAttack();
+    }
+
+    private void HandleHeavyAttack()
+    {
+        combatController.TryHeavyAttack();
     }
 
     public void SetMovementEnabled(bool value)
