@@ -161,4 +161,18 @@ public class EquipmentManager : MonoBehaviour
                 transform.position + transform.forward;
         }
     }
+
+    public void DropAllEquipment()
+    {
+        var slotTypes =
+            new List<EquipmentSlotType>(slots.Keys);
+
+        foreach (EquipmentSlotType slotType in slotTypes)
+        {
+            if (GetEquipment(slotType) == null)
+                continue;
+
+            TryUnequip(slotType);
+        }
+    }
 }
